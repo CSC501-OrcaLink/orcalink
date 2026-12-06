@@ -4,11 +4,13 @@ from pathlib import Path
 from flask import Flask, render_template, request, redirect, url_for
 from src.ui.family import family_bp
 from src.ui.cosightings import cosightings_bp
+from src.ui.sightings import sightings_bp
 
 # Set up Flask and the database
 app = Flask(__name__, static_folder="assets", static_url_path="/assets")
 app.register_blueprint(family_bp)
 app.register_blueprint(cosightings_bp)
+app.register_blueprint(sightings_bp)
 DB = Path(os.environ.get("ORCALINK_DB", Path(__file__).with_name("orcalink.db")))
 
 
@@ -18,6 +20,7 @@ def open_db():
     db.execute("PRAGMA foreign_keys = ON")
     return db
 
+app.config["ORCALINK_OPEN_DB"] = open_db
 
 @app.route("/", methods=["GET", "POST"])
 def home():

@@ -31,6 +31,10 @@
                 {% if request.endpoint == 'cosightings.lookup' %}aria-current="page"{% endif %}>
                 Co-sightings
             </a>
+            <a href="{{ url_for('sightings.index') }}"
+                {% if request.endpoint == 'sightings.index' %}aria-current="page"{% endif %}>
+                Sightings
+            </a>
         </nav>
     </header>
 

@@ -412,3 +412,140 @@ details[open] > .form-toggle {
     color: inherit;
     font: inherit;
 }
+
+.sightings-panel select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd6d9;
+    border-radius: 6px;
+    background: white;
+    color: inherit;
+    font: inherit;
+}
+
+.sightings-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.sightings-table-wrap {
+    overflow-x: auto;
+}
+
+.sightings-table {
+    min-width: 510px;
+}
+
+.sightings-table :is(th, td) {
+    padding-right: 12px;
+    vertical-align: top;
+}
+
+.sightings-table :is(th, td):first-child {
+    white-space: nowrap;
+}
+
+.sightings-table small {
+    display: block;
+    margin-top: 4px;
+    color: #52666d;
+}
+
+.sightings-page {
+    position: relative;
+}
+
+.sightings-title {
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    margin: 0 0 16px;
+    padding-right: 150px;
+    font-size: 24px;
+}
+
+.sightings-entry {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.sightings-entry[open] {
+    margin-bottom: 16px;
+}
+
+.sightings-add-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    width: max-content;
+    min-height: 42px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    background: #216f74;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    list-style: none;
+}
+
+.sightings-add-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.sightings-add-toggle:hover {
+    background: #185a5e;
+}
+
+.sightings-add-toggle:focus-visible {
+    outline: 2px solid #216f74;
+    outline-offset: 3px;
+}
+
+.sightings-result-count {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin: 18px 0 10px;
+}
+
+.sightings-result-count span {
+    color: #52666d;
+    font-size: 13px;
+}
+
+.sightings-table thead th {
+    background: #f1f6f5;
+}
+
+.sightings-table :is(th, td) {
+    padding: 10px 12px;
+    vertical-align: top;
+}
+
+.sightings-table :is(th, td):first-child {
+    white-space: nowrap;
+}
+
+.sightings-table small {
+    display: block;
+    margin-top: 4px;
+    color: #52666d;
+}
+
+.sightings-table details {
+    border: 0;
+    padding: 0;
+}
+
+.sightings-table summary {
+    display: list-item;
+    list-style-position: inside;
+    color: #185a5e;
+}
