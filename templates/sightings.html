@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sightings | OrcaLink</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='orcalink.css') }}">
+</head>
+<body>
+    <header>
+        <a href="{{ url_for('home') }}">
+            <img src="{{ url_for('static', filename='OrcaLink_Logo.png') }}"
+                 alt="OrcaLink home">
+        </a>
+        <div>
+            <h1>OrcaLink</h1>
+            <p>Sightings</p>
+        </div>
+        <nav class="header-tabs" aria-label="OrcaLink pages">
+            <a href="{{ url_for('home') }}">Whale Records</a>
+            <a href="{{ url_for('family.lookup') }}">Family Lookup</a>
+            <a href="{{ url_for('cosightings.lookup') }}">Co-sightings</a>
+            <a href="{{ url_for('sightings.index') }}" aria-current="page">Sightings</a>
+        </nav>
+    </header>
+
+    <main>
+        {% if saved %}
+            <p class="message" role="status">Sighting saved. New entries appear first.</p>
+        {% endif %}
+
+        <div class="sightings-page">
+            <h2 class="sightings-title">Sightings</h2>
+            <details class="sightings-entry"{% if entry_error %} open{% endif %}>
+                <summary class="sightings-add-toggle">+ Add sighting</summary>
+                <section class="panel sightings-panel" aria-labelledby="add-heading">
+                    <h2 id="add-heading">Add a sighting</h2>
+                {% if entry_error %}
+                    <p class="message" role="alert">{{ entry_error }}</p>
+                {% endif %}
+
+                <form method="post"
+                      action="{{ url_for('sightings.index', code=code, from_date=from_date,
+                                        to_date=to_date, page=page) }}">
+                    <label for="sighting-date">Date</label>
+                    <input id="sighting-date" name="date" type="date"
+                           value="{{ entry.date }}" required>
+
+                    <label for="source">Source</label>
+                    <select id="source" name="source" required>
+                        <option value="manual"
+                                {% if entry.source in ('', 'manual') %}selected{% endif %}>
+                            Manual entry
+                        </option>
+                        {% for source in sources if source.Name != 'Manual entry' %}
+                            <option value="{{ source.Id }}"
+                                    {% if entry.source == source.Id|string %}selected{% endif %}>
+                                {{ source.Name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <label for="whales">Whale codes</label>
+                    <input id="whales" name="whales" value="{{ entry.whales }}"
+                           placeholder="e.g. J1, J2" maxlength="300"
+                           aria-describedby="observation-help">
+
+                    <label for="group">Reported group</label>
+                    <input id="group" name="group" value="{{ entry.group }}"
+                           placeholder="e.g. J Pod" maxlength="120"
+                           aria-describedby="observation-help">
+                    <p class="count" id="observation-help">
+                        Enter known whale codes, a reported group, or both.
+                    </p>
+
+                    <div class="two">
+                        <div>
+                            <label for="latitude">Latitude</label>
+                            <input id="latitude" name="latitude" type="number"
+                                   min="-90" max="90" step="any" value="{{ entry.latitude }}"
+                                   aria-describedby="coordinate-help">
+                        </div>
+                        <div>
+                            <label for="longitude">Longitude</label>
+                            <input id="longitude" name="longitude" type="number"
+                                   min="-180" max="180" step="any" value="{{ entry.longitude }}"
+                                   aria-describedby="coordinate-help">
+                        </div>
+                    </div>
+                    <p class="count" id="coordinate-help">
+                        Optional. Enter both coordinates in decimal degrees.
+                    </p>
+                    <button type="submit">Save sighting</button>
+                </form>
+                </section>
+            </details>
+            <section class="panel sightings-panel" aria-labelledby="search-heading">
+                <h2 id="search-heading">Search sightings</h2>
+                <form method="get" action="{{ url_for('sightings.index') }}">
+                    <label for="code">Whale code</label>
+                    <input id="code" name="code" value="{{ code }}" placeholder="e.g. J1">
+
+                    <div class="two">
+                        <div>
+                            <label for="from-date">From</label>
+                            <input id="from-date" name="from_date" type="date"
+                                   value="{{ from_date }}">
+                        </div>
+                        <div>
+                            <label for="to-date">To</label>
+                            <input id="to-date" name="to_date" type="date"
+                                   value="{{ to_date }}">
+                        </div>
+                    </div>
+
+                    <div class="sightings-actions">
+                        <button type="submit">Search</button>
+                        {% if code or from_date or to_date %}
+                            <a class="family-link" href="{{ url_for('sightings.index') }}">
+                                Clear filters
+                            </a>
+                        {% endif %}
+                        <a class="family-link" href="{{ url_for('sightings.index', code='J1') }}">
+                            Try J1
+                        </a>
+                        <a class="family-link"
+                           href="{{ url_for('sightings.index', from_date='2022-06-09', to_date='2022-06-11') }}">
+                            Try Jun 9–11, 2022
+                        </a>
+                    </div>
+                </form>
+
+                {% if search_error %}
+                    <p class="message" role="alert">{{ search_error }}</p>
+                {% elif rows %}
+                    <p class="sightings-result-count">
+                        <strong>{{ "{:,}".format(total) }} sighting{% if total != 1 %}s{% endif %}</strong>
+                        {% if from_date and to_date %}
+                            <span>{{ from_date }} to {{ to_date }}</span>
+                        {% elif from_date %}
+                            <span>From {{ from_date }}</span>
+                        {% elif to_date %}
+                            <span>Through {{ to_date }}</span>
+                        {% endif %}
+                    </p>
+                    <div class="sightings-table-wrap" tabindex="0" role="region"
+                         aria-label="Sighting results">
+                        <table class="cosightings-table sightings-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Whales and groups</th>
+                                    <th scope="col">Location</th>
+                                    <th scope="col">Source</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in rows %}
+                                    <tr>
+                                        <td>
+                                            {{ row.SightingDate or 'Date unknown' }}
+                                            {% if row.SightingTime %}
+                                                <small>{{ row.SightingTime }}{% if row.TimeZone %} {{ row.TimeZone }}{% endif %}</small>
+                                            {% endif %}
+                                            {% if row.SightingDate and row.IsShifted %}
+                                                <small>Shifted date</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if row.whales|length > 6 %}
+                                                <details>
+                                                    <summary>{{ row.whales|length }} whales</summary>
+                                                    <small>{{ row.whales|join(', ') }}</small>
+                                                </details>
+                                            {% elif row.whales %}
+                                                {{ row.whales|join(', ') }}
+                                            {% endif %}
+                                            {% if row.groups %}
+                                                <small>Group: {{ row.groups|join(', ') }}</small>
+                                            {% endif %}
+                                            {% if not row.whales and not row.groups %}
+                                                Unidentified
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if row.Latitude is not none and row.Longitude is not none %}
+                                                {{ '%.5f'|format(row.Latitude) }},
+                                                {{ '%.5f'|format(row.Longitude) }}
+                                                <small>Lat / long</small>
+                                            {% elif row.AlternateLatitude is not none and row.AlternateLongitude is not none %}
+                                                {{ '%.5f'|format(row.AlternateLatitude) }},
+                                                {{ '%.5f'|format(row.AlternateLongitude) }}
+                                                <small>Alternate lat / long</small>
+                                            {% elif row.FishArea or row.Quadrant %}
+                                                {% if row.FishArea %}Fish area {{ row.FishArea }}{% endif %}
+                                                {% if row.Quadrant %}<small>Quadrant {{ row.Quadrant }}</small>{% endif %}
+                                            {% elif row.DryadXKm is not none and row.DryadYKm is not none %}
+                                                {{ '%.2f'|format(row.DryadXKm) }}, {{ '%.2f'|format(row.DryadYKm) }}
+                                                <small>Dryad x/y (km)</small>
+                                            {% else %}
+                                                Location unknown
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ 'The Whale Museum' if row.Source == 'TWM' else row.Source }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% if last_page > 1 %}
+                        <nav class="pages" aria-label="Sighting results pages">
+                            <span>
+                                {% if page > 1 %}
+                                    <a href="{{ url_for('sightings.index', page=page-1, code=code,
+                                                        from_date=from_date, to_date=to_date) }}">
+                                        Previous
+                                    </a>
+                                {% endif %}
+                            </span>
+                            <span>Page {{ page }} of {{ last_page }}</span>
+                            <span>
+                                {% if page < last_page %}
+                                    <a href="{{ url_for('sightings.index', page=page+1, code=code,
+                                                        from_date=from_date, to_date=to_date) }}">
+                                        Next
+                                    </a>
+                                {% endif %}
+                            </span>
+                        </nav>
+                    {% endif %}
+                {% else %}
+                    <p class="message">No sightings match your search.</p>
+                {% endif %}
+            </section>
+        </div>
+    </main>
+</body>
+</html>
